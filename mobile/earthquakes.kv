@@ -1,0 +1,338 @@
+#:import dp kivy.metrics.dp
+#:import Factory kivy.factory.Factory
+#:set ink (.06, .18, .16, 1)
+#:set muted (.27, .38, .34, 1)
+#:set paper (.94, .96, .93, 1)
+#:set white (1, 1, 1, 1)
+#:set forest (.07, .27, .23, 1)
+#:set soft (.87, .93, .88, 1)
+
+<BodyText@Label>:
+    size_hint_y: None
+    height: self.texture_size[1] if self.text else 0
+    text_size: self.width, None
+    halign: "left"
+    color: ink
+    font_size: "14sp"
+
+<Panel@BoxLayout>:
+    orientation: "vertical"
+    size_hint_y: None
+    height: self.minimum_height
+    padding: dp(16)
+    spacing: dp(10)
+    canvas.before:
+        Color:
+            rgba: white
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(16)]
+
+<FilterInput@TextInput>:
+    size_hint_y: None
+    height: dp(42)
+    multiline: False
+    write_tab: False
+    font_size: "16sp"
+    foreground_color: ink
+    hint_text_color: muted
+    cursor_color: forest
+    padding: dp(11), dp(10)
+    background_color: soft if self.focus else paper
+
+<PrimaryButton@Button>:
+    size_hint_y: None
+    height: dp(44)
+    font_size: "15sp"
+    bold: True
+    color: white
+    disabled_color: .91, .94, .91, 1
+    background_normal: ""
+    background_down: ""
+    background_disabled_normal: ""
+    background_color: 0, 0, 0, 0
+    canvas.before:
+        Color:
+            rgba: (.43, .56, .50, 1) if self.disabled else (.10, .36, .29, 1) if self.state == "down" else forest
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10)]
+
+<PageButton@PrimaryButton>:
+    color: forest
+    disabled_color: .40, .47, .43, 1
+    canvas.before:
+        Color:
+            rgba: paper if self.disabled else (.76, .86, .79, 1) if self.state == "down" else soft
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(10)]
+
+<EventRow>:
+    size_hint_y: None
+    height: max(dp(66), details.minimum_height + dp(24))
+    padding: dp(14), dp(12)
+    spacing: dp(10)
+    canvas.before:
+        Color:
+            rgba: white
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(13)]
+    BoxLayout:
+        id: details
+        orientation: "vertical"
+        spacing: dp(4)
+        size_hint_y: None
+        height: self.minimum_height
+        pos_hint: {"center_y": .5}
+        BodyText:
+            text: root.place
+            bold: True
+        BodyText:
+            text: root.occurred
+            color: muted
+            font_size: "12sp"
+    Label:
+        text: root.magnitude
+        size_hint: None, None
+        size: dp(55), dp(34)
+        pos_hint: {"center_y": .5}
+        color: forest
+        bold: True
+        canvas.before:
+            Color:
+                rgba: soft
+            RoundedRectangle:
+                pos: self.pos
+                size: self.size
+                radius: [dp(9)]
+
+<PagePicker@Popup>:
+    id: picker
+    title: "Перейти к странице"
+    size_hint: None, None
+    size: min(dp(320), app.root.width - dp(32)), dp(235)
+    auto_dismiss: True
+    BoxLayout:
+        orientation: "vertical"
+        padding: dp(12)
+        spacing: dp(9)
+        FilterInput:
+            id: page_number
+            text: str(app.page)
+            input_filter: "int"
+            input_type: "number"
+            on_text_validate: app.jump_to_page(picker)
+        Label:
+            id: page_error
+            size_hint_y: None
+            height: dp(32)
+            text: f"Страницы 1–{app.pages}"
+            color: white
+            font_size: "14sp"
+        PrimaryButton:
+            text: "Перейти"
+            on_release: app.jump_to_page(picker)
+
+BoxLayout:
+    orientation: "vertical"
+    canvas.before:
+        Color:
+            rgba: paper
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    ScrollView:
+        id: scroll
+        do_scroll_x: False
+        bar_width: dp(3)
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_y: None
+            height: self.minimum_height
+            padding: dp(16), dp(16)
+            spacing: dp(14)
+            BoxLayout:
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(18), dp(17)
+                spacing: dp(6)
+                canvas.before:
+                    Color:
+                        rgba: forest
+                    RoundedRectangle:
+                        pos: self.pos
+                        size: self.size
+                        radius: [dp(16)]
+                BodyText:
+                    text: "Каталог USGS"
+                    color: .76, .88, .80, 1
+                    font_size: "13sp"
+                BodyText:
+                    text: "Землетрясения"
+                    color: white
+                    font_size: "30sp"
+                    bold: True
+            Panel:
+                BodyText:
+                    text: "Период · ДД-ММ-ГГГГ"
+                    bold: True
+                BoxLayout:
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(10)
+                    BoxLayout:
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(5)
+                        BodyText:
+                            text: "Начало"
+                            color: muted
+                            font_size: "13sp"
+                        FilterInput:
+                            id: start_date
+                            hint_text: "ДД-ММ-ГГГГ"
+                            on_text_validate: end_date.focus = True
+                    BoxLayout:
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(5)
+                        BodyText:
+                            text: "Конец"
+                            color: muted
+                            font_size: "13sp"
+                        FilterInput:
+                            id: end_date
+                            hint_text: "ДД-ММ-ГГГГ"
+                            on_text_validate: magnitude.focus = True
+                BoxLayout:
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(10)
+                    BoxLayout:
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(6)
+                        BodyText:
+                            text: "Мин. магнитуда"
+                            color: muted
+                            font_size: "13sp"
+                        FilterInput:
+                            id: magnitude
+                            text: "4.5"
+                            on_text_validate: app.search()
+                    PrimaryButton:
+                        text: "Показать"
+                        disabled: app.busy
+                        pos_hint: {"y": 0}
+                        on_release: app.search()
+            BodyText:
+                text: app.status
+                color: muted
+            BoxLayout:
+                id: report
+                orientation: "vertical"
+                size_hint_y: None
+                height: self.minimum_height if app.count else 0
+                opacity: 1 if app.count else 0
+                spacing: dp(12)
+                Panel:
+                    orientation: "horizontal"
+                    height: max(total_metric.height, peak_metric.height) + dp(30)
+                    padding: dp(15), dp(15)
+                    spacing: dp(16)
+                    BoxLayout:
+                        id: total_metric
+                        pos_hint: {"top": 1}
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(3)
+                        BodyText:
+                            text: "Событий за период"
+                            color: muted
+                            font_size: "13sp"
+                        BodyText:
+                            text: f"{app.count:,}".replace(",", " ")
+                            font_size: "28sp"
+                            bold: True
+                    BoxLayout:
+                        id: peak_metric
+                        pos_hint: {"top": 1}
+                        orientation: "vertical"
+                        size_hint_y: None
+                        height: self.minimum_height
+                        spacing: dp(3)
+                        BodyText:
+                            text: "Макс. магнитуда"
+                            color: muted
+                            font_size: "13sp"
+                        BodyText:
+                            text: app.strongest
+                            font_size: "28sp"
+                            bold: True
+                        BodyText:
+                            text: app.strongest_place
+                            color: muted
+                            font_size: "12sp"
+                BoxLayout:
+                    id: results_heading
+                    size_hint_y: None
+                    height: max(dp(24), range_text.height)
+                    spacing: dp(8)
+                    BodyText:
+                        text: "События"
+                        bold: True
+                        font_size: "18sp"
+                    BodyText:
+                        id: range_text
+                        text: app.event_range
+                        halign: "right"
+                        font_size: "12sp"
+                        color: muted
+                BoxLayout:
+                    id: events
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(8)
+    BoxLayout:
+        size_hint_y: None
+        height: dp(64) if app.pages else 0
+        opacity: 1 if app.pages else 0
+        disabled: not app.pages
+        padding: dp(16), dp(10)
+        spacing: dp(8)
+        canvas.before:
+            Color:
+                rgba: white
+            Rectangle:
+                pos: self.pos
+                size: self.size
+        PageButton:
+            id: previous
+            size_hint_x: .30
+            text: "Назад"
+            disabled: app.busy or app.page <= 1
+            on_release: app.change_page(app.page - 1)
+        PageButton:
+            id: page_picker
+            size_hint_x: .40
+            text: "Загрузка…" if app.busy else f"{app.page} из {app.pages}"
+            disabled: app.busy or app.pages < 2
+            on_release: Factory.PagePicker().open()
+        PageButton:
+            id: following
+            size_hint_x: .30
+            text: "Далее"
+            disabled: app.busy or app.page >= app.pages
+            on_release: app.change_page(app.page + 1)
