@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+:root { color: #172e2a; background: #f3f6f1; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; border-top: .4rem solid #13574b; }
+main { width: min(66rem, 100% - 2rem); margin: 3rem auto; }
+header { margin-bottom: 1.5rem; }
+.source { color: #38645a; margin: 0; }
+h1 { margin: .15rem 0 0; font-size: clamp(2.25rem, 7vw, 4.75rem); letter-spacing: -.055em; line-height: 1; }
+
+.search, .metrics > div, table {
+  background: #fff;
+  border: 1px solid #d4e1d8;
+  border-radius: .85rem;
+}
+.search { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: .85rem; align-items: end; padding: 1rem; }
+label { display: grid; gap: .35rem; min-width: 0; font-weight: 600; }
+input, button { font: inherit; min-height: 2.8rem; border-radius: .5rem; padding: .55rem .65rem; }
+input { width: 100%; min-width: 0; border: 1px solid #8da99c; color: inherit; background: #fff; }
+button { border: 1px solid #13574b; background: #13574b; color: #fff; font-weight: 650; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 2px solid #077d67; outline-offset: 2px; }
+
+#status { min-height: 1.5em; margin: .75rem 0; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; margin-bottom: 1rem; }
+.metrics > div { display: grid; align-content: start; padding: 1rem; }
+.metrics strong { font-size: 2.4rem; color: #13574b; }
+#place { color: #38645a; }
+table { width: 100%; border-spacing: 0; overflow: hidden; }
+th, td { padding: .65rem .85rem; text-align: left; overflow-wrap: anywhere; }
+th { background: #e3eee7; }
+td { border-top: 1px solid #e3eee7; }
+th:last-child, td:last-child { text-align: right; }
+
+.pager:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.pager { margin-bottom: 1rem; }
+#event-range { margin-right: auto; color: #38645a; }
+#page-jump, #page-jump label { display: flex; align-items: center; gap: .45rem; }
+#page-jump input { width: 5.5rem; }
+#page-total { white-space: nowrap; }
+.pager button:disabled { cursor: default; }
+
+@media (max-width: 40rem) {
+  main { margin: 1.5rem auto; }
+  .search { grid-template-columns: 1fr 1fr; }
+  th, td { padding: .5rem; font-size: .85rem; }
+}
+@media (max-width: 23rem) {
+  .search { grid-template-columns: 1fr; }
+}
