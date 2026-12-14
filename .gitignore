@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.idea/
+.pytest_cache/
+.buildozer/
+bin/
+/misa-earthquakes.zip

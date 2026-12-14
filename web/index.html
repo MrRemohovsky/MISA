@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог землетрясений</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="source">Каталог USGS · Время UTC</p>
+      <h1>Землетрясения</h1>
+    </header>
+    <form class="search">
+      <label>Начало периода <input type="date" name="start" required></label>
+      <label>Конец периода <input type="date" name="end" required></label>
+      <label>Мин. магнитуда <input type="number" name="min_magnitude" min="0" max="10" step="any" value="4.5" required></label>
+      <button>Показать</button>
+    </form>
+    <p id="status" role="status"></p>
+    <section id="results" aria-label="Результаты" hidden>
+      <div class="metrics">
+        <div><span>Событий за период</span><strong id="count"></strong></div>
+        <div><span>Наибольшая магнитуда</span><strong id="strongest"></strong><span id="place"></span></div>
+      </div>
+      <nav class="pager" id="pager" aria-label="Страницы результатов" hidden>
+        <span id="event-range"></span>
+        <button type="button" id="previous">Назад</button>
+        <form id="page-jump" aria-label="Переход к странице">
+          <label>Страница <input type="number" name="page" min="1" step="1" required></label>
+          <span id="page-total"></span>
+          <button type="submit">Перейти</button>
+        </form>
+        <button type="button" id="next">Вперёд</button>
+      </nav>
+      <table id="events">
+        <thead><tr><th scope="col">Дата и время</th><th scope="col">Место</th><th scope="col">Магнитуда</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
