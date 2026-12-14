@@ -1,66 +1,89 @@
-const searchForm = document.querySelector(".search");
-const searchButton = searchForm.querySelector("button");
-const status = document.querySelector("#status");
-const results = document.querySelector("#results");
-const count = document.querySelector("#count");
-const strongest = document.querySelector("#strongest");
-const place = document.querySelector("#place");
-const table = document.querySelector("#events");
-const rows = table.tBodies[0];
-const pager = document.querySelector("#pager");
-const previous = document.querySelector("#previous");
-const next = document.querySelector("#next");
-const jumpForm = document.querySelector("#page-jump");
+const select = (selector) => document.querySelector(selector);
+const searchForm = select(".search");
+const searchButton = select(".search button");
+const jumpForm = select("#page-jump");
+const jumpButton = select("#page-jump button");
 const pageInput = jumpForm.elements.page;
-const jumpButton = jumpForm.querySelector("button");
-const pageTotal = document.querySelector("#page-total");
-const eventRange = document.querySelector("#event-range");
+const previous = select("#previous");
+const next = select("#next");
+const message = select("#status");
+const table = select("#events");
+const rows = table.tBodies[0];
+
 const PAGE_SIZE = 10;
-const number = new Intl.NumberFormat("ru");
-const time = new Intl.DateTimeFormat("ru", {
+const formatNumber = new Intl.NumberFormat("ru").format;
+const formatTime = new Intl.DateTimeFormat("ru", {
   dateStyle: "short", timeStyle: "short", timeZone: "UTC",
-});
+}).format;
 
 let activeFilters;
 let currentPage = 1;
 let totalPages = 0;
-let loading = false;
 
-const today = new Date();
-const weekStart = new Date(today);
-weekStart.setUTCDate(weekStart.getUTCDate() - 6);
-searchForm.elements.start.value = weekStart.toISOString().slice(0, 10);
-searchForm.elements.end.value = today.toISOString().slice(0, 10);
+const date = new Date();
+searchForm.elements.end.value = date.toISOString().slice(0, 10);
+date.setUTCDate(date.getUTCDate() - 6);
+searchForm.elements.start.value = date.toISOString().slice(0, 10);
 
-function readFilters() {
-  const params = new URLSearchParams(new FormData(searchForm));
+function search(event) {
+  event?.preventDefault();
+  const filters = new URLSearchParams(new FormData(searchForm));
   for (const name of ["start", "end"]) {
-    params.set(name, params.get(name).split("-").reverse().join("-"));
+    filters.set(name, filters.get(name).split("-").reverse().join("-"));
   }
-  return params;
+  loadPage(1, filters);
 }
 
-function updateControls() {
+function setLoading(loading) {
   searchButton.disabled = loading;
-  pager.hidden = totalPages < 2;
-  previous.disabled = loading || currentPage <= 1;
-  next.disabled = loading || currentPage >= totalPages;
   jumpButton.disabled = loading;
   pageInput.disabled = loading;
+  previous.disabled = loading || currentPage <= 1;
+  next.disabled = loading || currentPage >= totalPages;
+}
+
+function showReport({ count, strongest, events }) {
+  const countText = formatNumber(count);
+  select("#count").textContent = countText;
+  select("#strongest").textContent = strongest ? formatNumber(strongest.magnitude) : "—";
+  select("#place").textContent = strongest?.place ?? "";
+
+  rows.replaceChildren();
+  for (const { occurred_at, place, magnitude } of events) {
+    const row = rows.insertRow();
+    row.insertCell().textContent = formatTime(new Date(occurred_at));
+    row.insertCell().textContent = place;
+    row.insertCell().textContent = formatNumber(magnitude);
+  }
+
+  const offset = (currentPage - 1) * PAGE_SIZE;
+  const last = formatNumber(offset + events.length);
+  select("#event-range").textContent = events.length
+    ? `${formatNumber(offset + 1)}–${last} из ${countText}`
+    : "";
+  pageInput.max = totalPages;
+  select("#page-total").textContent = `из ${formatNumber(totalPages)}`;
+  select("#pager").hidden = totalPages < 2;
+  table.hidden = events.length === 0;
+  select("#results").hidden = false;
+
+  message.textContent = "";
+  if (table.hidden) {
+    message.textContent = count ? "На этой странице событий нет." : "За этот период события не найдены.";
+  }
 }
 
 async function loadPage(page, filters) {
-  if (loading) return;
+  if (searchButton.disabled) return;
 
   const params = new URLSearchParams(filters);
   params.set("page", page);
   params.set("page_size", PAGE_SIZE);
-  loading = true;
-  updateControls();
-  status.textContent = "Получаем данные из USGS…";
+  setLoading(true);
+  message.textContent = "Получаем данные из USGS…";
 
   try {
-    const response = await fetch("/api/earthquakes?" + params);
+    const response = await fetch(`/api/earthquakes?${params}`);
     const report = await response.json();
     if (!response.ok) {
       throw new Error(typeof report.detail === "string" ? report.detail : "Проверьте параметры запроса.");
@@ -74,37 +97,12 @@ async function loadPage(page, filters) {
     activeFilters = filters;
     currentPage = page;
     totalPages = pages;
-
-    count.textContent = number.format(report.count);
-    strongest.textContent = report.strongest ? number.format(report.strongest.magnitude) : "—";
-    place.textContent = report.strongest?.place ?? "";
-    rows.replaceChildren();
-    for (const event of report.events) {
-      const row = rows.insertRow();
-      row.insertCell().textContent = time.format(new Date(event.occurred_at));
-      row.insertCell().textContent = event.place;
-      row.insertCell().textContent = number.format(event.magnitude);
-    }
-
-    const offset = (page - 1) * PAGE_SIZE;
-    eventRange.textContent = report.events.length
-      ? number.format(offset + 1) + "–" + number.format(offset + report.events.length) + " из " + number.format(report.count)
-      : "";
-    pageInput.max = totalPages;
-    pageTotal.textContent = "из " + number.format(totalPages);
-    table.hidden = report.events.length === 0;
-    if (report.events.length) {
-      status.textContent = "";
-    } else {
-      status.textContent = report.count ? "На этой странице событий нет." : "За этот период события не найдены.";
-    }
-    results.hidden = false;
+    showReport(report);
   } catch (error) {
-    status.textContent = error instanceof TypeError ? "Сервис недоступен. Попробуйте ещё раз." : error.message;
+    message.textContent = error instanceof TypeError ? "Сервис недоступен. Попробуйте ещё раз." : error.message;
   } finally {
     pageInput.value = currentPage;
-    loading = false;
-    updateControls();
+    setLoading(false);
   }
 }
 
@@ -114,14 +112,11 @@ function changePage(page) {
   }
 }
 
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  loadPage(1, readFilters());
-});
+searchForm.addEventListener("submit", search);
 previous.addEventListener("click", () => changePage(currentPage - 1));
 next.addEventListener("click", () => changePage(currentPage + 1));
 jumpForm.addEventListener("submit", (event) => {
   event.preventDefault();
   changePage(pageInput.valueAsNumber);
 });
-loadPage(1, readFilters());
+search();
